@@ -74,6 +74,90 @@
       cursor: pointer;
     }
 
+    .hidden { display: none !important; }
+
+    .mode-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .mode-tab {
+      flex: 1;
+      padding: 6px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .mode-tab.active {
+      background: #0969da;
+      color: #ffffff;
+    }
+
+    .mode-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .pda-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .pda-input-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: monospace;
+      font-weight: bold;
+      border: 1.5px solid #0969da;
+      border-radius: 6px;
+      background: var(--input-bg);
+      color: var(--text-main);
+    }
+    .pda-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .nfc-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      text-align: center;
+    }
+    .nfc-btn {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: bold;
+      border: 1.5px solid #0969da;
+      border-radius: 6px;
+      background: #0969da;
+      color: #ffffff;
+      cursor: pointer;
+    }
+    .nfc-btn.scanning {
+      background: #2da44e;
+      border-color: #2c974b;
+    }
+
     .cam-select-box { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
     .cam-select-box select { flex: 1; padding: 6px 8px; font-size: 13px; border: 1.5px solid #0969da; border-radius: 6px; background: var(--input-bg); color: var(--text-main); }
 
@@ -179,27 +263,51 @@
     </div>
   </div>
 
-  <div class="cam-select-box">
-    <label for="cameraSelect" id="camLabel" style="font-size:12px;font-weight:600;">📷 Cam:</label>
-    <select id="cameraSelect" onchange="onCameraChange(this.value)">
-      <option value="">...</option>
-    </select>
+  <div class="mode-tabs" role="tablist">
+    <button type="button" id="tabCamera" class="mode-tab active" onclick="setScanMode('camera')">📷 Camera</button>
+    <button type="button" id="tabPda" class="mode-tab" onclick="setScanMode('pda')">🔫 PDA</button>
+    <button type="button" id="tabNfc" class="mode-tab" onclick="setScanMode('nfc')">📡 NFC</button>
   </div>
 
-  <div id="reader-wrapper">
-    <div id="reader"></div>
-    <div id="focusRing" class="focus-ring"></div>
-  </div>
-
-  <div class="camera-tools">
-    <span id="zoomLabel">Thu phóng:</span>
-    <div class="zoom-btns" id="zoomButtons">
-      <button type="button" onclick="setZoom(1, this)">1x</button>
-      <button type="button" onclick="setZoom(1.5, this)">1.5x</button>
-      <button type="button" class="active" onclick="setZoom(2, this)">2x</button>
-      <button type="button" onclick="setZoom(3, this)">3x</button>
+  <div id="cameraPanel">
+    <div class="cam-select-box">
+      <label for="cameraSelect" id="camLabel" style="font-size:12px;font-weight:600;">📷 Cam:</label>
+      <select id="cameraSelect" onchange="onCameraChange(this.value)">
+        <option value="">...</option>
+      </select>
     </div>
-    <button type="button" id="focusBtn" onclick="triggerRefocus()" style="flex:none;padding:4px 8px;font-size:11px;border-radius:4px;border:1px solid var(--input-border);background:var(--btn-bg);color:var(--text-main);">Lấy nét</button>
+
+    <div id="reader-wrapper">
+      <div id="reader"></div>
+      <div id="focusRing" class="focus-ring"></div>
+    </div>
+
+    <div class="camera-tools">
+      <span id="zoomLabel">Thu phóng:</span>
+      <div class="zoom-btns" id="zoomButtons">
+        <button type="button" onclick="setZoom(1, this)">1x</button>
+        <button type="button" onclick="setZoom(1.5, this)">1.5x</button>
+        <button type="button" class="active" onclick="setZoom(2, this)">2x</button>
+        <button type="button" onclick="setZoom(3, this)">3x</button>
+      </div>
+      <button type="button" id="focusBtn" onclick="triggerRefocus()" style="flex:none;padding:4px 8px;font-size:11px;border-radius:4px;border:1px solid var(--input-border);background:var(--btn-bg);color:var(--text-main);">Lấy nét</button>
+    </div>
+  </div>
+
+  <div id="pdaPanel" class="mode-panel hidden">
+    <div class="pda-input-row">
+      <input type="text" id="pdaInput" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Bấm nút quét trên PDA...">
+      <button type="button" id="kbdToggleBtn" class="room-btn" onclick="toggleVirtualKeyboard()" title="Bật/tắt bàn phím ảo">⌨️</button>
+      <button type="button" id="pdaAddBtn" class="room-btn" onclick="submitPdaInput()">➕</button>
+    </div>
+    <div class="pda-hint" id="pdaHint">Hỗ trợ máy quét PDA (Keyboard Wedge / HID) hoặc nhập tay. Bàn phím ảo đang ẩn để không che màn hình.</div>
+  </div>
+
+  <div id="nfcPanel" class="mode-panel hidden">
+    <div class="nfc-box">
+      <button type="button" id="btnNfcScan" class="nfc-btn" onclick="toggleNfcScan()">📡 Bắt đầu quét NFC</button>
+      <div class="pda-hint" id="nfcHint">Nhấn nút trên rồi chạm thẻ NFC vào mặt lưng thiết bị (yêu cầu HTTPS &amp; Chrome Android).</div>
+    </div>
   </div>
 
   <div class="room-box">
@@ -281,7 +389,23 @@
         dupFound: (c) => `⚠️ ĐÃ CÓ: [${c}] (Không thêm lại)`,
         addedCode: (c) => `✅ Đã thêm: ${c}`,
         refocused: "Đã lấy nét lại.",
-        lostNet: "Mất kết nối realtime, bấm 'Lấy mã' để tải lại."
+        lostNet: "Mất kết nối realtime, bấm 'Lấy mã' để tải lại.",
+        tabCamera: "📷 Camera",
+        tabPda: "🔫 PDA",
+        tabNfc: "📡 NFC",
+        pdaPlaceholder: "Bấm nút quét trên PDA...",
+        pdaHint: "Hỗ trợ máy quét PDA (Keyboard Wedge / HID) hoặc nhập tay. Bàn phím ảo đang ẩn để không che màn hình.",
+        pdaReady: "PDA sẵn sàng. Bấm nút quét vật lý để nhập mã.",
+        kbdShown: "Đã bật bàn phím ảo để nhập tay.",
+        kbdHidden: "Đã ẩn bàn phím ảo (chế độ quét PDA).",
+        nfcStartBtn: "📡 Bắt đầu quét NFC",
+        nfcStopBtn: "⏹️ Dừng quét NFC",
+        nfcHint: "Nhấn nút trên rồi chạm thẻ NFC vào mặt lưng thiết bị (yêu cầu HTTPS & Chrome Android).",
+        nfcScanning: "Đang chờ thẻ NFC... Chạm thẻ vào mặt lưng máy.",
+        nfcStopped: "Đã dừng quét NFC.",
+        nfcUnsupported: "Trình duyệt/thiết bị không hỗ trợ Web NFC (cần Chrome Android & HTTPS).",
+        nfcReadError: "Lỗi đọc thẻ NFC, vui lòng thử chạm lại.",
+        nfcEmpty: "Thẻ NFC trống (không có dữ liệu hoặc UID)."
       },
       en: {
         title: "Barcode Scanner",
@@ -329,7 +453,23 @@
         dupFound: (c) => `⚠️ ALREADY EXISTS: [${c}] (Skipped)`,
         addedCode: (c) => `✅ Added: ${c}`,
         refocused: "Refocused.",
-        lostNet: "Realtime lost. Click 'Get Codes' to retry."
+        lostNet: "Realtime lost. Click 'Get Codes' to retry.",
+        tabCamera: "📷 Camera",
+        tabPda: "🔫 PDA",
+        tabNfc: "📡 NFC",
+        pdaPlaceholder: "Press PDA scan trigger...",
+        pdaHint: "Supports Android PDA hardware scanner (Keyboard Wedge / HID) or manual entry. Soft keyboard is hidden.",
+        pdaReady: "PDA ready. Press hardware scan trigger to add codes.",
+        kbdShown: "Virtual keyboard enabled for manual entry.",
+        kbdHidden: "Virtual keyboard hidden (PDA scan mode).",
+        nfcStartBtn: "📡 Start NFC Scan",
+        nfcStopBtn: "⏹️ Stop NFC Scan",
+        nfcHint: "Tap button above then hold NFC tag to the back of device (requires HTTPS & Android Chrome).",
+        nfcScanning: "Scanning NFC... Hold tag near back of device.",
+        nfcStopped: "NFC scan stopped.",
+        nfcUnsupported: "Web NFC is not supported here (requires Android Chrome over HTTPS).",
+        nfcReadError: "Failed to read NFC tag, please try again.",
+        nfcEmpty: "NFC tag has no readable data or UID."
       }
     };
 
@@ -372,6 +512,16 @@
       document.getElementById('summaryText').textContent = t.summaryText;
       document.getElementById('btnDedup').textContent = t.btnDedup;
       document.getElementById('langToggleBtn').textContent = lang === 'vi' ? 'EN' : 'VI';
+      document.getElementById('tabCamera').textContent = t.tabCamera;
+      document.getElementById('tabPda').textContent = t.tabPda;
+      document.getElementById('tabNfc').textContent = t.tabNfc;
+      document.getElementById('pdaInput').placeholder = t.pdaPlaceholder;
+      document.getElementById('pdaHint').textContent = t.pdaHint;
+      document.getElementById('nfcHint').textContent = t.nfcHint;
+      const nfcBtn = document.getElementById('btnNfcScan');
+      if (nfcBtn) {
+        nfcBtn.textContent = (typeof isNfcScanning !== 'undefined' && isNfcScanning) ? t.nfcStopBtn : t.nfcStartBtn;
+      }
 
       renderList();
     }
@@ -549,14 +699,20 @@
     }
 
     let lastScanTime = 0;
-    function onScanSuccess(rawDecodedText) {
-      const now = Date.now();
-      if (now - lastScanTime < 1200) return;
-      lastScanTime = now;
-
+    let lastScanCode = '';
+    function onScanSuccess(rawDecodedText, source = 'camera') {
       const t = I18N[currentLang];
       const decodedText = sanitizeCode(rawDecodedText);
       if (!decodedText) return;
+
+      const now = Date.now();
+      if (source === 'camera') {
+        if (now - lastScanTime < 1200) return;
+      } else {
+        if (decodedText === lastScanCode && now - lastScanTime < 250) return;
+      }
+      lastScanTime = now;
+      lastScanCode = decodedText;
 
       if (codes.includes(decodedText)) {
         playWarningBeep();
@@ -914,10 +1070,216 @@
       URL.revokeObjectURL(a.href);
     };
 
+    // --- Scan Mode Switching (Camera / PDA / NFC) ---
+    let currentScanMode = localStorage.getItem('app_scan_mode') || 'camera';
+    let cameraInitialized = false;
+
+    async function setScanMode(mode) {
+      if (!['camera', 'pda', 'nfc'].includes(mode)) mode = 'camera';
+      currentScanMode = mode;
+      localStorage.setItem('app_scan_mode', mode);
+
+      document.getElementById('tabCamera').classList.toggle('active', mode === 'camera');
+      document.getElementById('tabPda').classList.toggle('active', mode === 'pda');
+      document.getElementById('tabNfc').classList.toggle('active', mode === 'nfc');
+
+      document.getElementById('cameraPanel').classList.toggle('hidden', mode !== 'camera');
+      document.getElementById('pdaPanel').classList.toggle('hidden', mode !== 'pda');
+      document.getElementById('nfcPanel').classList.toggle('hidden', mode !== 'nfc');
+
+      const t = I18N[currentLang];
+
+      if (mode !== 'camera') {
+        await stopActiveStreams();
+        cameraInitialized = false;
+      }
+      if (mode !== 'nfc' && isNfcScanning) {
+        stopNfcScan();
+      }
+
+      if (mode === 'camera') {
+        if (!cameraInitialized) {
+          cameraInitialized = true;
+          initCameraList();
+        }
+      } else if (mode === 'pda') {
+        const pdaInput = document.getElementById('pdaInput');
+        if (pdaInput) pdaInput.focus({ preventScroll: true });
+        showStatus(t.pdaReady, '#0969da');
+      } else if (mode === 'nfc') {
+        if (!('NDEFReader' in window)) {
+          showStatus(t.nfcUnsupported, '#b54708');
+        } else {
+          showStatus(t.nfcHint);
+        }
+      }
+    }
+
+    // --- PDA Hardware Barcode Scanner (Keyboard Wedge / HID + Input) ---
+    const pdaInput = document.getElementById('pdaInput');
+    let pdaInputBurstTimer = null;
+
+    function submitPdaInput() {
+      const val = pdaInput.value;
+      pdaInput.value = '';
+      if (val && val.trim()) {
+        onScanSuccess(val, 'pda');
+      }
+      pdaInput.focus({ preventScroll: true });
+    }
+
+    function toggleVirtualKeyboard() {
+      const t = I18N[currentLang];
+      const nextMode = pdaInput.inputMode === 'none' ? 'text' : 'none';
+      pdaInput.inputMode = nextMode;
+      pdaInput.blur();
+      setTimeout(() => pdaInput.focus({ preventScroll: true }), 50);
+      showStatus(nextMode === 'text' ? t.kbdShown : t.kbdHidden, '#0969da');
+    }
+
+    pdaInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        e.preventDefault();
+        if (pdaInputBurstTimer) {
+          clearTimeout(pdaInputBurstTimer);
+          pdaInputBurstTimer = null;
+        }
+        submitPdaInput();
+      }
+    });
+
+    // Some Android PDAs inject the entire barcode string via IME/clipboard without Enter
+    pdaInput.addEventListener('input', () => {
+      if (pdaInput.inputMode === 'text') return;
+      if (pdaInputBurstTimer) clearTimeout(pdaInputBurstTimer);
+      pdaInputBurstTimer = setTimeout(() => {
+        if (pdaInput.value.trim().length >= 2) {
+          submitPdaInput();
+        }
+      }, 180);
+    });
+
+    // Global Keyboard Wedge listener when focus is not in roomInput / cameraSelect / pdaInput
+    let wedgeBuffer = '';
+    let wedgeLastKeyTime = 0;
+    document.addEventListener('keydown', (e) => {
+      const active = document.activeElement;
+      if (active === roomInput || active === cameraSelect || active === pdaInput) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+      const now = Date.now();
+      if (now - wedgeLastKeyTime > 120) {
+        wedgeBuffer = '';
+      }
+      wedgeLastKeyTime = now;
+
+      if (e.key === 'Enter' || e.key === 'Tab') {
+        if (wedgeBuffer.length >= 2) {
+          e.preventDefault();
+          const scanned = wedgeBuffer;
+          wedgeBuffer = '';
+          onScanSuccess(scanned, 'pda');
+        } else {
+          wedgeBuffer = '';
+        }
+        return;
+      }
+
+      if (e.key && e.key.length === 1) {
+        wedgeBuffer += e.key;
+      }
+    });
+
+    // Optional hook for Android WebView native scanner bridges
+    window.onNativeScan = (code) => onScanSuccess(code, 'pda');
+
+    // --- Web NFC (NDEFReader for Android Chrome) ---
+    let isNfcScanning = false;
+    let nfcAbortController = null;
+
+    function decodeNdefRecord(record) {
+      try {
+        if (record.data) {
+          const encoding = record.encoding || 'utf-8';
+          return new TextDecoder(encoding).decode(record.data);
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function stopNfcScan() {
+      if (nfcAbortController) {
+        try { nfcAbortController.abort(); } catch (_) {}
+        nfcAbortController = null;
+      }
+      isNfcScanning = false;
+      const btn = document.getElementById('btnNfcScan');
+      if (btn) {
+        btn.classList.remove('scanning');
+        btn.textContent = I18N[currentLang].nfcStartBtn;
+      }
+    }
+
+    async function toggleNfcScan() {
+      const t = I18N[currentLang];
+      if (isNfcScanning) {
+        stopNfcScan();
+        showStatus(t.nfcStopped);
+        return;
+      }
+
+      if (!('NDEFReader' in window)) {
+        showStatus(t.nfcUnsupported, '#cf222e');
+        return;
+      }
+
+      try {
+        nfcAbortController = new AbortController();
+        const ndef = new NDEFReader();
+        await ndef.scan({ signal: nfcAbortController.signal });
+
+        isNfcScanning = true;
+        const btn = document.getElementById('btnNfcScan');
+        btn.classList.add('scanning');
+        btn.textContent = t.nfcStopBtn;
+        showStatus(t.nfcScanning, '#1a7f37');
+
+        ndef.addEventListener('readingerror', () => {
+          showStatus(I18N[currentLang].nfcReadError, '#cf222e');
+        }, { signal: nfcAbortController.signal });
+
+        ndef.addEventListener('reading', ({ message, serialNumber }) => {
+          let payload = '';
+          if (message && Array.isArray(message.records)) {
+            for (const record of message.records) {
+              const decoded = decodeNdefRecord(record).trim();
+              if (decoded) {
+                payload = decoded;
+                break;
+              }
+            }
+          }
+          if (!payload && serialNumber) {
+            payload = serialNumber;
+          }
+          if (payload) {
+            onScanSuccess(payload, 'nfc');
+          } else {
+            showStatus(I18N[currentLang].nfcEmpty, '#b54708');
+          }
+        }, { signal: nfcAbortController.signal });
+      } catch (err) {
+        stopNfcScan();
+        if (err && err.name !== 'AbortError') {
+          showStatus(`${t.nfcUnsupported} (${err.message || err})`, '#cf222e');
+        }
+      }
+    }
+
     applyTheme(currentTheme);
     applyLang(currentLang);
     initChannel();
-    initCameraList();
+    setScanMode(currentScanMode);
     fetchFromChannel();
     connectSSE();
   </script>
